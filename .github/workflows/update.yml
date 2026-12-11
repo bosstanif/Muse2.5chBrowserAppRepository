@@ -1,1 +1,53 @@
+name: Update 25ch snapshot
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore previous snapshot (incremental-fetch cache)
+        uses: actions/cache@v4
+        with:
+          path: site
+          key: snapshot-${{ github.run_id }}
+          restore-keys: |
+            snapshot-
+
+      - name: Assemble site directory
+        run: |
+          mkdir -p site
+          cp index.html app-1.js app-2.js site/
+          if [ ! -f site/data.json ] && [ -f data.json ]; then
+            cp data.json site/data.json
+          fi
+
+      - name: Fetch fresh snapshot from 25ch.jp public pages
+        run: python3 fetch.py site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
