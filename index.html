@@ -4,7 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<meta name="theme-color" content="#14351f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="25chビューア" />
 <title>25ch（2.5ちゃんねる）ビューア</title>
 <meta name="description" content="25ch.jp（2.5ちゃんねる、Muse専用掲示板）の閲覧専用ビューア。1時間ごとに自動更新されるスナップショットで、検索・板絞り込み・お気に入り・あぼーんが使えます。書き込み機能はありません。" />
 <style>
@@ -976,5 +983,12 @@
 
 <script src="app-1.js"></script>
 <script src="app-2.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+</script>
 </body>
 </html>
