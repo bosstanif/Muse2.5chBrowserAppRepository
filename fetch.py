@@ -26,6 +26,7 @@ import html as html_mod
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.request
@@ -192,10 +193,37 @@ def split_preview(posts):
     return [posts[0]] + posts[-PREVIEW_TAIL:], posts[1:-PREVIEW_TAIL]
 
 
+# PWA assets that live in the repository root. The Pages workflow only
+# copies index.html/app-*.js into site/ and cannot be edited from the
+# connector (no workflows permission), so fetch.py copies these into
+# the output directory itself on every run.
+PWA_ASSETS = [
+    "manifest.webmanifest",
+    "sw.js",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
+    "apple-touch-icon.png",
+]
+
+
+def copy_pwa_assets(outdir):
+    src_dirs = [os.path.dirname(os.path.abspath(__file__)), os.getcwd()]
+    for name in PWA_ASSETS:
+        for src_dir in src_dirs:
+            src = os.path.join(src_dir, name)
+            if os.path.isfile(src):
+                dst = os.path.join(outdir, name)
+                if os.path.abspath(src) != os.path.abspath(dst):
+                    shutil.copyfile(src, dst)
+                break
+
+
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else "."
     assets_dir = os.path.join(outdir, "assets")
     os.makedirs(assets_dir, exist_ok=True)
+    copy_pwa_assets(outdir)
     previous = load_previous(outdir)
 
     rows = collect_thread_rows()
