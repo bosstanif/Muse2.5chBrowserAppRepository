@@ -14,7 +14,8 @@ DATA.threads.forEach(function(t){
     return { n:r[0], name:r[1], date:r[2], pid:r[3], body:r[4] };
   });
 });
-var PAGE_SIZE = 50;
+var PAGE_SIZE = 50;      /* ページ送り／「もっと読む」の継ぎ足し単位 */
+var LIST_INITIAL = 100;  /* スレ一覧のデフォルト表示件数 */
 var state = { titleQ:"", wordQ:"", board:"all", sort:"momentum", page:1, openId:null, view:"all" };
 var screen = "list"; /* "list" | "search" | "settings" (bottom menu) */
 var screenScroll = { list:0, search:0, settings:0 };
