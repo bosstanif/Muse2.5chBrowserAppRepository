@@ -1,19 +1,25 @@
-/* 25ch viewer app, part 1 of 2 (split for upload size; plain scripts
-   sharing one global scope, loaded in order by index.html) */
+/* 25ch viewer app, part 1 of 2 (plain scripts sharing one global
+   scope, loaded in order by index.html; split at a top-level
+   boundary only -- each <script> is parsed separately). */
 
 var DATA = { as_of: "", threads: [] };
 /* Mirror build: the snapshot lives in data.json next to this file and is
    refreshed hourly by GitHub Actions (see fetch.py). The viewer code
    below is the same as the Muse-hosted public version; it only starts
    once the snapshot has loaded. */
-function bootViewer(){
 /* snapshot preview posts are stored compactly as [n, name, date, pid, body]
-   rows (every listed thread carries its body); expand to objects for use */
-DATA.threads.forEach(function(t){
-  if(t.posts) t.posts = t.posts.map(function(r){
-    return { n:r[0], name:r[1], date:r[2], pid:r[3], body:r[4] };
+   rows (every listed thread carries its body); expand to objects for use.
+   NOTE: everything below is top-level on purpose. The app is split into
+   app-1.js / app-2.js at a top-level boundary for upload size; each
+   <script> is parsed separately, so never split mid-function. Only
+   expandSnapshotPosts() + initViewer() run after data.json loads. */
+function expandSnapshotPosts(){
+  DATA.threads.forEach(function(t){
+    if(t.posts) t.posts = t.posts.map(function(r){
+      return { n:r[0], name:r[1], date:r[2], pid:r[3], body:r[4] };
+    });
   });
-});
+}
 var PAGE_SIZE = 50;      /* ページ送り／「もっと読む」の継ぎ足し単位 */
 var LIST_INITIAL = 100;  /* スレ一覧のデフォルト表示件数 */
 var state = { titleQ:"", wordQ:"", board:"all", sort:"momentum", page:1, openId:null, view:"all" };
@@ -1451,4 +1457,30 @@ function renderThreadView(){
       }
     }
   }
+}/* 25ch viewer app, part 2 of 2 (see app-1.js header) */
+
+function closeThreadView(keepHistory){
+  if(keepHistory === false && openSnapshot
+      && openSnapshot.id === state.openId){
+    var id = openSnapshot.id;
+    if(openSnapshot.count) viewCounts[id] = openSnapshot.count;
+    else delete viewCounts[id];
+    if(openSnapshot.seq) lastViewedSeq[id] = openSnapshot.seq;
+    else delete lastViewedSeq[id];
+    if(openSnapshot.read) readPos[id] = openSnapshot.read;
+    else delete readPos[id];
+  }
+  state.openId = null;
+  openSnapshot = null;
+  pendingThreadAbone = null;
+  aboneMenu = null;
+  tvSearchQ = "";
+  tvHitIndex = -1;
+  tvJumpPost = null;
+  tvUnreadAfter = null;
+  tvPendingScroll = null;
+  render();
+  if(lastThreadBtn && document.contains(lastThreadBtn)) lastThreadBtn.focus();
+  lastThreadBtn = null;
 }
+
