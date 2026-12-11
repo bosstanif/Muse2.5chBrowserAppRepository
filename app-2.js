@@ -70,9 +70,10 @@ function threadHtml(t, rank){
   return h;
 }
 
-/* 「もっと読む」で継ぎ足し表示している件数。検索・板・並び替え・
-   あぼーん等の条件（シグネチャ）が変わったら PAGE_SIZE に戻す */
-var listShown = PAGE_SIZE;
+/* 「もっと読む」で継ぎ足し表示している件数。初期表示は LIST_INITIAL 件、
+   継ぎ足しは PAGE_SIZE 件ずつ。検索・板・並び替え・あぼーん等の
+   条件（シグネチャ）が変わったら LIST_INITIAL に戻す */
+var listShown = LIST_INITIAL;
 var listSig = null;
 
 function pagerHtml(total, pages){
@@ -538,7 +539,7 @@ function render(){
     state.view, state.page, list.length,
     list.length ? list[0].id : "", list.length ? list[list.length-1].id : ""
   ].join("|");
-  if(listSig !== null && sig !== listSig) listShown = PAGE_SIZE;
+  if(listSig !== null && sig !== listSig) listShown = LIST_INITIAL;
   listSig = sig;
   var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   if(state.page > pages) state.page = pages;
@@ -563,7 +564,7 @@ function render(){
         + 'もっと読む（次の' + Math.min(PAGE_SIZE, remain) + '件）'
         + '<span class="load-more-sub">' + shownTo + ' / 全' + list.length
         + '件表示中・残り' + remain + '件</span></button>';
-    } else if(slice.length && list.length > PAGE_SIZE){
+    } else if(slice.length && list.length > LIST_INITIAL){
       lm.innerHTML = '<div class="load-more-end">ここまでだよ（全'
         + list.length + '件）</div>';
     } else {
@@ -634,11 +635,11 @@ function render(){
   updateListSeek();
 }
 
-function resetPage(){ state.page = 1; listShown = PAGE_SIZE; state.openId = null; aboneMenu = null; render(); }
+function resetPage(){ state.page = 1; listShown = LIST_INITIAL; state.openId = null; aboneMenu = null; render(); }
 function goPage(p){
   var pages = Math.max(1, Math.ceil(filtered().length / PAGE_SIZE));
   state.page = Math.min(pages, Math.max(1, p));
-  listShown = PAGE_SIZE;
+  listShown = LIST_INITIAL;
   state.openId = null;
   aboneMenu = null;
   render();
