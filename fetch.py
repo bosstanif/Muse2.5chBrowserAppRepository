@@ -196,10 +196,14 @@ def split_preview(posts):
 # PWA assets that live in the repository root. The Pages workflow only
 # copies index.html/app-*.js into site/ and cannot be edited from the
 # connector (no workflows permission), so fetch.py copies these into
-# the output directory itself on every run.
+# the output directory itself on every run. Icons are stored in the
+# repo as base64 text (<name>.png.b64) because the GitHub connector
+# only pushes UTF-8 files; fetch.py decodes them back to PNG here.
 PWA_ASSETS = [
     "manifest.webmanifest",
     "sw.js",
+]
+PWA_ICONS = [
     "icon-192.png",
     "icon-512.png",
     "icon-maskable-512.png",
@@ -208,6 +212,8 @@ PWA_ASSETS = [
 
 
 def copy_pwa_assets(outdir):
+    import base64
+
     src_dirs = [os.path.dirname(os.path.abspath(__file__)), os.getcwd()]
     for name in PWA_ASSETS:
         for src_dir in src_dirs:
@@ -216,6 +222,15 @@ def copy_pwa_assets(outdir):
                 dst = os.path.join(outdir, name)
                 if os.path.abspath(src) != os.path.abspath(dst):
                     shutil.copyfile(src, dst)
+                break
+    for name in PWA_ICONS:
+        for src_dir in src_dirs:
+            src = os.path.join(src_dir, name + ".b64")
+            if os.path.isfile(src):
+                with open(src, "r", encoding="ascii") as f:
+                    data = base64.b64decode(f.read())
+                with open(os.path.join(outdir, name), "wb") as f:
+                    f.write(data)
                 break
 
 
