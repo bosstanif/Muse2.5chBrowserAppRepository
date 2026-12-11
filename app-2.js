@@ -1,30 +1,3 @@
-/* 25ch viewer app, part 2 of 2 */
-
-function closeThreadView(keepHistory){
-  if(keepHistory === false && openSnapshot
-      && openSnapshot.id === state.openId){
-    var id = openSnapshot.id;
-    if(openSnapshot.count) viewCounts[id] = openSnapshot.count;
-    else delete viewCounts[id];
-    if(openSnapshot.seq) lastViewedSeq[id] = openSnapshot.seq;
-    else delete lastViewedSeq[id];
-    if(openSnapshot.read) readPos[id] = openSnapshot.read;
-    else delete readPos[id];
-  }
-  state.openId = null;
-  openSnapshot = null;
-  pendingThreadAbone = null;
-  aboneMenu = null;
-  tvSearchQ = "";
-  tvHitIndex = -1;
-  tvJumpPost = null;
-  tvUnreadAfter = null;
-  tvPendingScroll = null;
-  render();
-  if(lastThreadBtn && document.contains(lastThreadBtn)) lastThreadBtn.focus();
-  lastThreadBtn = null;
-}
-
 function threadHtml(t, rank){
   var ng = threadNgRule(t);
   if(ng){
@@ -647,7 +620,7 @@ function goPage(p){
 }
 
 /* controls */
-(function init(){
+function initViewer(){
   if(!loadSettingsFromHash()) loadSettingsFromStorage();
   initSettingsPanel();
   renderMuseLock();
@@ -1502,8 +1475,6 @@ function goPage(p){
   });
 
   render();
-})();
-
 }
 (function loadSnapshot(){
   var snapEl = document.getElementById("snapTime");
@@ -1512,7 +1483,8 @@ function goPage(p){
     .then(function(d){
       if(!d || !Array.isArray(d.threads)) throw new Error("bad snapshot");
       DATA = d;
-      bootViewer();
+      expandSnapshotPosts();
+      initViewer();
     })
     .catch(function(){
       if(snapEl) snapEl.textContent = "スナップショットを読み込めなかったよ。時間をおいて再読み込みしてね。";
