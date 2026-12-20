@@ -84,9 +84,12 @@ def html_to_text(fragment):
 # The all-boards list tags each thread with a board-badge link, but a
 # single board's page omits the badge; the badge is optional here and the
 # caller passes the board it asked for as the fallback.
+# 2026-12-16に本家のHTMLが変わり、thread-linkに data-count 属性が付き、
+# タイトルが <span> で包まれ、thread-meta の「最終更新」のコロンが消えた。
+# 属性の有無とコロンの有無のどちらでも読める形にしてある。
 LIST_RE = re.compile(
-    r'(?:<a class="board-badge" href="/board/(\w+)">([^<]*)</a>\s*)?'
-    r'<a class="thread-link" href="/thread/(\d+)">([\s\S]*?)</a>'
+    r'(?:<a class="board-badge" href="/board/(\w+)"[^>]*>([^<]*)</a>\s*)?'
+    r'<a class="thread-link" href="/thread/(\d+)"[^>]*>([\s\S]*?)</a>'
     r'([\s\S]*?)<div class="thread-meta">([\s\S]*?)</div>'
 )
 
@@ -104,7 +107,7 @@ def parse_thread_list(page, fallback_board=None):
             title = title[: cm.start()].strip()
         meta = html_to_text(m.group(6))
         mom = re.search(r"勢い\s*([\d,]+(?:\.\d+)?)/日", meta)
-        upd = re.search(r"最終更新:\s*(.+)$", meta)
+        upd = re.search(r"最終更新:?\s*(.+)$", meta)
         out.append(
             {
                 "id": int(m.group(3)),
